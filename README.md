@@ -34,3 +34,7 @@ JSON/JSONL flags match the findings-lambda parsers. Exercise them via Satori web
 ## Disclaimer
 
 Secrets, vulnerable packages, and insecure IaC under the fixture directories are **synthetic, intentional test data** — not real credentials or production assets.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
