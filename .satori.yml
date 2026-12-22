@@ -11,7 +11,7 @@ settings:
 
 install:
   system:
-    - export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null; apt-get install -qy --no-install-recommends curl unzip xz-utils git ca-certificates shellcheck nodejs npm >/dev/null
+    - export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null; apt-get install -qy --no-install-recommends curl unzip xz-utils zstd git ca-certificates shellcheck nodejs npm >/dev/null
   pip:
     - pip install -q --disable-pip-version-check --root-user-action=ignore semgrep bandit ruff basedpyright checkov pyspector
   trivy:
@@ -51,6 +51,12 @@ install:
         VER=$(curl -sSL https://api.github.com/repos/satoridev01/JSSpector/releases/latest | grep tag_name | cut -d '"' -f4 | sed 's/v//')
         curl -sSL "https://github.com/satoridev01/JSSpector/releases/download/v${VER}/jsspector-x86_64-unknown-linux-gnu.tar.xz" | tar -xJ -C /usr/local/bin --strip-components=1 jsspector-x86_64-unknown-linux-gnu/jsspector
       )
+  codeql:
+    # The CodeQL Rust extractor needs rustup and cargo.
+    - |
+      export PATH="$HOME/.cargo/bin:$PATH"
+      command -v rustup >/dev/null || curl -sSfL https://sh.rustup.rs | sh -s -- -y -q --profile minimal --component rust-src
+    - test -x /opt/codeql/codeql || curl -sSfL https://github.com/github/codeql-action/releases/latest/download/codeql-bundle-rust-linux64.tar.zst | tar --zstd -x -C /opt
 
 # Dedicated parsers — JSON flags match findings-lambda parsers
 semgrep:
@@ -118,6 +124,17 @@ pyspector:
 jsspector:
   run:
     - PATH="/usr/local/bin:$HOME/.cargo/bin:$PATH" jsspector scan --json jsspector/
+
+# Raw SARIF (no dedicated parser yet)
+codeql:
+  run:
+    # Progress goes to a log so stdout is only the SARIF document.
+    - |
+      export PATH="/opt/codeql:$HOME/.cargo/bin:$PATH"
+      { codeql database create /tmp/codeql-db --language=rust --build-mode=none --source-root=codeql --overwrite --threads=0 &&
+        codeql database analyze /tmp/codeql-db rust-security-and-quality.qls --threads=0 --format=sarif-latest --output=/tmp/codeql-rust.sarif
+      } >/tmp/codeql.log 2>&1 || { cat /tmp/codeql.log >&2; exit 1; }
+      cat /tmp/codeql-rust.sarif
 
 # Fallback shape-agnostic parser (no dedicated tool handler)
 shellcheck:

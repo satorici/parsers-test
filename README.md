@@ -1,6 +1,6 @@
 # parsers-test
 
-Fixture playbook for Satori frontend **structured-output** parsers. It runs security tools with JSON/JSONL so report stdout can be checked end-to-end in the Satori web UI. Each tool scans its own fixture folder with intentional findings across severities.
+Fixture playbook for Satori frontend **structured-output** parsers. It runs security tools with JSON/JSONL (SARIF for CodeQL) so report stdout can be checked end-to-end in the Satori web UI. Each tool scans its own fixture folder with intentional findings across severities.
 
 ## Run
 
@@ -8,7 +8,7 @@ Fixture playbook for Satori frontend **structured-output** parsers. It runs secu
 satori run ./ --report --output
 ```
 
-Install and run steps live in [`.satori.yml`](.satori.yml) (Python image; tools via apt, pip, and GitHub release binaries). See [Satori docs](https://docs.satori.ci).
+Install and run steps live in [`.satori.yml`](.satori.yml) (Python image; tools via apt, pip, npm, rustup, and GitHub release binaries). See [Satori docs](https://docs.satori.ci).
 
 ## Tools and fixtures
 
@@ -27,6 +27,7 @@ Install and run steps live in [`.satori.yml`](.satori.yml) (Python image; tools 
 | checkov | `checkov/` | Dedicated parser |
 | pyspector | `pyspector/` | Dedicated parser |
 | jsspector | `jsspector/` | Satori JSON fields (dynamic until dedicated) |
+| codeql | `codeql/` | Raw SARIF (Rust); no dedicated parser yet |
 | shellcheck | `shellcheck/` | Dynamic fallback parser |
 
 JSON/JSONL flags match the findings-lambda parsers. Exercise them via Satori web UI reports after a run.
